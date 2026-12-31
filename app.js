@@ -2,6 +2,8 @@
   const { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml } = globalThis.Backflow
   const STORED = 'tester'
   const PRINTED = 'printed'
+  const VISITED = 'visited'
+  const LIVE_HOST = 'pkboom.github.io'
   const YES_NO = ['Yes', 'No']
   const VALVE = ['Closed tight', 'Leaked']
   const CHOICES = {
@@ -77,6 +79,18 @@
     for (const field of TESTER) form.elements[field].value = saved[field] ?? ''
   }
 
+  // Adds one to a public total. It sends no entries, and does nothing on a copy of the page.
+  function addToTotal(name) {
+    if (location.hostname !== LIVE_HOST) return
+    fetch(`https://abacus.jasoncameron.dev/hit/${LIVE_HOST}-hamilton-backflow-form/${name}`, { referrerPolicy: 'no-referrer', credentials: 'omit', keepalive: true }).catch(() => {})
+  }
+
+  function countVisitor() {
+    if (stored((storage) => storage.getItem(VISITED))) return
+    stored((storage) => storage.setItem(VISITED, 'yes'))
+    addToTotal('visitors')
+  }
+
   const printedReports = () => stored((storage) => JSON.parse(storage.getItem(PRINTED))) ?? []
 
   function countReport() {
@@ -84,6 +98,7 @@
     const printed = printedReports()
     if (!key || printed.includes(key) || isOverLimit(key, printed)) return
     stored((storage) => storage.setItem(PRINTED, JSON.stringify([...printed, key])))
+    addToTotal('reports')
   }
 
   // A field turns red only after the tester has left it, or has tried to print.
@@ -174,4 +189,5 @@
   window.addEventListener('beforeprint', countReport)
   window.addEventListener('afterprint', update)
   startForm()
+  countVisitor()
 })()
