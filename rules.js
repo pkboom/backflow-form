@@ -5,12 +5,24 @@ globalThis.Backflow = (() => {
     address: 'Address',
     municipality: 'City or town',
     postalCode: 'Postal code',
+    mailingAddress: 'Mailing address, if different',
+    mailingCity: 'Mailing city',
+    mailingPostalCode: 'Mailing postal code',
     phone: 'Facility phone',
     ownerName: 'Property owner name',
     ownerEmail: 'Property owner email',
     testDate: 'Date of test',
     testType: 'Type of test',
+    peelPermitNo: 'Permit no., if there is one',
+    systemType: 'Type of system',
+    systemOther: 'Other type of system',
     deviceType: 'Device type',
+    assemblyStatus: 'New or existing device',
+    removedDate: 'Date the old device was removed',
+    isolation: 'Type of isolation',
+    orientation: 'Device orientation',
+    orientationOther: 'Other orientation',
+    hazard: 'Hazard level',
     detector: 'Part of a detector assembly',
     location: 'Device location',
     sizeMm: 'Device size (mm)',
@@ -31,7 +43,9 @@ globalThis.Backflow = (() => {
     reliefPsi: 'Relief valve opened at (psi)',
     buffer: 'Buffer (psi)',
     installedOk: 'Installed as the by-law requires',
+    shutoffsOpen: 'Shut-off valves returned to open',
     result: 'Result',
+    failureCause: 'Cause of the failure',
     comments: 'Comments and corrective measures',
     testerName: 'Tester name',
     certNo: 'Tester certificate no. (OWWA or ASSE)',
@@ -39,23 +53,28 @@ globalThis.Backflow = (() => {
     company: 'Testing company',
     companyAddress: 'Company address',
     companyPostalCode: 'Company postal code',
+    companyCity: 'Company city',
     companyPhone: 'Company phone',
+    companyEmail: 'Company email',
+    testerEmail: 'Tester email',
     kitModel: 'Test kit make and model',
     kitSerial: 'Test kit serial no.',
     kitCalibrationDue: 'Test kit calibration due',
+    kitCalibratedBy: 'Test kit calibrated by',
+    kitCalibrationDate: 'Test kit calibration date',
   }
 
   const SECTIONS = [
-    { title: 'Property', fields: ['facility', 'address', 'municipality', 'postalCode', 'phone', 'ownerName', 'ownerEmail'] },
-    { title: 'Device', fields: ['deviceType', 'detector', 'location', 'sizeMm', 'manufacturer', 'model', 'serial', 'bfpNo'] },
+    { title: 'Property', fields: ['facility', 'address', 'municipality', 'postalCode', 'mailingAddress', 'mailingCity', 'mailingPostalCode', 'phone', 'ownerName', 'ownerEmail'] },
+    { title: 'Device', fields: ['deviceType', 'assemblyStatus', 'removedDate', 'systemType', 'systemOther', 'isolation', 'hazard', 'orientation', 'orientationOther', 'peelPermitNo', 'detector', 'location', 'sizeMm', 'manufacturer', 'model', 'serial', 'bfpNo'] },
     {
       title: 'Test',
-      fields: ['testDate', 'testType', 'linePressure', 'bypass', 'bypassSealed', 'check1', 'check1Psi', 'shutoff1', 'check2', 'check2Psi', 'shutoff2', 'relief', 'reliefPsi', 'buffer', 'installedOk', 'result', 'comments'],
+      fields: ['testDate', 'testType', 'linePressure', 'bypass', 'bypassSealed', 'check1', 'check1Psi', 'shutoff1', 'check2', 'check2Psi', 'shutoff2', 'relief', 'reliefPsi', 'buffer', 'installedOk', 'shutoffsOpen', 'result', 'failureCause', 'comments'],
     },
-    { title: 'Tester and test kit', fields: ['testerName', 'certNo', 'permitNo', 'company', 'companyAddress', 'companyPostalCode', 'companyPhone', 'kitModel', 'kitSerial', 'kitCalibrationDue'] },
+    { title: 'Tester and test kit', fields: ['testerName', 'certNo', 'permitNo', 'company', 'companyAddress', 'companyCity', 'companyPostalCode', 'companyPhone', 'companyEmail', 'testerEmail', 'kitModel', 'kitSerial', 'kitCalibrationDue', 'kitCalibratedBy', 'kitCalibrationDate'] },
   ]
 
-  const DATES = ['testDate', 'kitCalibrationDue']
+  const DATES = ['testDate', 'removedDate', 'kitCalibrationDue', 'kitCalibrationDate']
   const NUMBERS = ['sizeMm', 'linePressure', 'check1Psi', 'check2Psi', 'reliefPsi', 'buffer']
 
   // The entries that stay the same from one test to the next.
@@ -63,7 +82,30 @@ globalThis.Backflow = (() => {
 
   const DAYS_TO_FILE = 14
 
+  const CITIES = {
+    hamilton: {
+      name: 'Hamilton',
+      form: globalThis.HamiltonForm,
+      ownFields: ['testType', 'detector', 'bfpNo', 'bypass', 'bypassSealed', 'installedOk', 'permitNo', 'kitCalibrationDue'],
+      howToFile: 'The city must receive the signed original and the fee by this date. Mail or deliver them to Backflow Prevention Program, 330 Wentworth Street North, Hamilton, ON L8L 5W2. The city does not accept faxes.',
+      source: 'https://www.hamilton.ca/build-invest-grow/operating-business/commercial-water-sewer/backflow-prevention-program',
+    },
+    peel: {
+      name: 'Peel',
+      form: globalThis.PeelForm,
+      ownFields: ['mailingAddress', 'mailingCity', 'mailingPostalCode', 'peelPermitNo', 'systemType', 'systemOther', 'assemblyStatus', 'removedDate', 'isolation', 'orientation', 'orientationOther', 'hazard', 'shutoffsOpen', 'failureCause', 'companyCity', 'companyEmail', 'testerEmail', 'kitCalibratedBy', 'kitCalibrationDate'],
+      howToFile: 'Submit the report to the Region of Peel by this date. The form gives this address: Peel Region, Backflow Prevention, Environmental Control, 3515 Wolfedale Rd, Mississauga, ON L5C 1V8. For questions, email zzg-backflowprevention@peelregion.ca.',
+      source: 'https://www.peelregion.ca/water/backflow-prevention-survey-extension.asp',
+    },
+  }
+  const OPTIONAL = ['mailingAddress', 'mailingCity', 'mailingPostalCode', 'peelPermitNo']
+
   function applies(field, entry) {
+    if (Object.entries(CITIES).some(([id, city]) => id !== entry.city && city.ownFields.includes(field))) return false
+    if (field === 'systemOther') return entry.systemType === 'Other'
+    if (field === 'orientationOther') return entry.orientation === 'Other'
+    if (field === 'removedDate') return entry.assemblyStatus === 'Replacement'
+    if (field === 'failureCause') return entry.result === 'Fail'
     if (field === 'bypassSealed') return entry.bypass === 'Yes'
     if (field === 'relief') return entry.deviceType === 'RP'
     if (field === 'reliefPsi' || field === 'buffer') return applies('relief', entry) && entry.relief === 'Opened'
@@ -71,7 +113,9 @@ globalThis.Backflow = (() => {
   }
 
   function required(field, entry) {
-    if (field === 'comments') return entry.installedOk === 'No'
+    if (OPTIONAL.includes(field)) return false
+    // Both forms ask for a written explanation of a problem.
+    if (field === 'comments') return entry.city === 'peel' ? [entry.shutoff1, entry.shutoff2].includes('Leaked') || entry.result === 'Fail' : entry.installedOk === 'No'
     return applies(field, entry)
   }
 
@@ -117,8 +161,8 @@ globalThis.Backflow = (() => {
 
   function reportHtml(entry) {
     const applying = Object.keys(LABELS).filter((field) => applies(field, entry))
-    return globalThis.HamiltonForm.html(Object.fromEntries(applying.map((field) => [field, escapeHtml(entry[field].trim())])))
+    return CITIES[entry.city].form.html(Object.fromEntries(applying.map((field) => [field, escapeHtml(entry[field].trim())])))
   }
 
-  return { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml }
+  return { LABELS, SECTIONS, TESTER, CITIES, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml }
 })()

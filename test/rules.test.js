@@ -1,9 +1,11 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+require('../sheet.js')
 require('../hamilton-form.js')
+require('../peel-form.js')
 require('../rules.js')
 const sampleEntry = require('./sample-entry.js')
-const { TESTER, dueDate, incompleteFields, isOverLimit, isPast, reportKey } = globalThis.Backflow
+const { SECTIONS, TESTER, dueDate, incompleteFields, isOverLimit, isPast, reportKey } = globalThis.Backflow
 
 test('the report is due 14 days after the test, in any time zone', () => {
   for (const zone of ['Asia/Seoul', 'America/Toronto']) {
@@ -54,7 +56,8 @@ test('a mistyped date or reading counts as incomplete', () => {
 })
 
 test('nothing about the property or the test is saved with the tester', () => {
-  assert.deepEqual(TESTER, ['testerName', 'certNo', 'permitNo', 'company', 'companyAddress', 'companyPostalCode', 'companyPhone', 'kitModel', 'kitSerial', 'kitCalibrationDue'])
+  const property = SECTIONS.filter(({ title }) => title !== 'Tester and test kit').flatMap(({ fields }) => fields)
+  assert.deepEqual(TESTER.filter((field) => property.includes(field)), [])
 })
 
 test('a reprint or a correction is the same report, and another device or date is a new one', () => {

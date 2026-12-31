@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hamilton Backflow Form</title>
-<meta name="description" content="Fill in Hamilton's backflow test report on your phone or computer, and print it ready to sign. The first 3 reports are free, with no sign-up.">
+<title>Backflow Form</title>
+<meta name="description" content="Fill in Hamilton's or Peel's backflow test report on your phone or computer, and print it ready to sign. The first 3 reports are free, with no sign-up.">
 <style>
 :root { --water: #e4ecef; --paper: #fff; --ink: #14303c; --quiet: #4b636e; --line: #b4c4cb; --valve: #00588a; --tag: #f5c83f; --alert: #a3231b; }
 * { box-sizing: border-box; }
@@ -48,6 +48,8 @@ button { flex: none; padding: .65rem 1.1rem; border: 0; border-radius: 4px; back
 .sheet span { position: absolute; overflow: hidden; line-height: 1.15; }
 .sheet .text { display: flex; align-items: center; padding-inline: .3cqw; font-size: calc(1.01cqw * var(--scale, 1)); white-space: nowrap; }
 .sheet [data-field=comments] { align-items: start; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet + .sheet { margin-top: 1rem; }
+.sheet .lines { line-height: 2.7525cqw; }
 .sheet .tick { font-size: 1.2cqw; font-weight: 700; text-align: center; }
 .notice { margin-top: 1.25rem; color: var(--alert); font-weight: 700; }
 .extra { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
@@ -85,6 +87,7 @@ footer a { color: var(--valve); }
   main, .result { display: block; padding: 0; }
   #report { position: static; overflow: visible; padding: 0; }
   .sheet { zoom: 1; width: 11in; min-width: 0; }
+  .sheet + .sheet { break-before: page; margin: 0; }
   .over-limit #report { display: none; }
   .over-limit .status { display: block !important; position: static; }
   .over-limit #see { display: none; }
@@ -93,8 +96,8 @@ footer a { color: var(--valve); }
 </head>
 <body>
 <div class="intro">
-  <h1>Hamilton Backflow Form</h1>
-  <p>Enter the test, then print Hamilton's backflow test report, ready to sign. Your first 3 reports are free, with no sign-up.</p>
+  <h1>Backflow Form</h1>
+  <p>Enter the test, then print Hamilton's or Peel's own report, ready to sign. It covers RP and DCVA devices. Your first 3 reports are free, with no sign-up.</p>
   <p>What you type stays on this device. Your own details and the number of reports are saved for next time. The property and test entries are not, so print before you close the page.</p>
 </div>
 <main>
@@ -108,21 +111,23 @@ footer a { color: var(--valve); }
   <div class="result">
     <div aria-live="polite">
       <div class="valve-tag">
-        <p><span id="due-label"></span> <strong id="due"></strong> <span>Hamilton allows 14 days after the test.</span></p>
-        <p>The city must receive the signed original and the fee by this date. Mail or deliver them to Backflow Prevention Program, 330 Wentworth Street North, Hamilton, ON L8L 5W2. The city does not accept faxes. <a href="https://www.hamilton.ca/build-invest-grow/operating-business/commercial-water-sewer/backflow-prevention-program" target="_blank" rel="noopener">Open the city's page</a></p>
+        <p><span id="due-label"></span> <strong id="due"></strong> <span id="allows"></span></p>
+        <p><span id="how"></span> <a id="source" target="_blank" rel="noopener">Open the official page</a></p>
       </div>
-      <div class="status"><p id="status"></p><p id="limit">You've used your 3 free reports. Email <a href="mailto:ppotpo@gmail.com?subject=Hamilton%20Backflow%20Form">ppotpo@gmail.com</a> to keep going.</p><button type="button" id="see">See the form</button><button type="button" id="print">Print the form</button></div>
+      <div class="status"><p id="status"></p><p id="limit">You've used your 3 free reports. Email <a href="mailto:ppotpo@gmail.com?subject=Backflow%20Form">ppotpo@gmail.com</a> to keep going.</p><button type="button" id="see">See the form</button><button type="button" id="print">Print the form</button></div>
     </div>
     <button type="button" id="enlarge" aria-pressed="false">Make the form bigger</button>
     <article id="report"></article>
   </div>
 </main>
 <footer>
-  <p>Not affiliated with the City of Hamilton. Check the printed form against your readings before you sign it.</p>
+  <p>Not affiliated with the City of Hamilton or the Region of Peel. Check the printed form against your readings before you sign it.</p>
   <p>The page uses a counting service, Abacus, to count visitors and printed reports. It doesn't send anything you type.</p>
   <p>Made by Keunbae Park, a developer in Hamilton. Questions or problems: <a href="mailto:ppotpo@gmail.com">ppotpo@gmail.com</a></p>
 </footer>
+<script src="sheet.js"></script>
 <script src="hamilton-form.js"></script>
+<script src="peel-form.js"></script>
 <script src="rules.js"></script>
 <script src="app.js"></script>
 </body>

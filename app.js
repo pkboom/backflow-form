@@ -1,5 +1,5 @@
 (() => {
-  const { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml } = globalThis.Backflow
+  const { LABELS, SECTIONS, TESTER, CITIES, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml } = globalThis.Backflow
   const STORED = 'tester'
   const PRINTED = 'printed'
   const VISITED = 'visited'
@@ -18,9 +18,16 @@
     shutoff2: VALVE,
     relief: ['Opened', 'Failed to open'],
     installedOk: YES_NO,
+    shutoffsOpen: YES_NO,
+    systemType: ['Fire', 'Irrigation', 'Other'],
+    assemblyStatus: ['New', 'Existing', 'Replacement'],
+    isolation: ['Premise', 'Zone', 'Source'],
+    orientation: ['Horizontal', 'Vertical', 'Other'],
+    hazard: ['Severe', 'Moderate', 'Minor'],
+    failureCause: globalThis.PeelForm.CAUSES,
     result: ['Pass', 'Fail'],
   }
-  const KEYBOARDS = { phone: 'tel', companyPhone: 'tel', ownerEmail: 'email' }
+  const KEYBOARDS = { phone: 'tel', companyPhone: 'tel', ownerEmail: 'email', companyEmail: 'email', testerEmail: 'email' }
   const byId = (id) => document.getElementById(id)
   const form = byId('entry')
 
@@ -82,7 +89,7 @@
   // Adds one to a public total. It sends no entries, and does nothing on a copy of the page.
   function addToTotal(name) {
     if (location.hostname !== LIVE_HOST) return
-    fetch(`https://abacus.jasoncameron.dev/hit/${LIVE_HOST}-hamilton-backflow-form/${name}`, { referrerPolicy: 'no-referrer', credentials: 'omit', keepalive: true }).catch(() => {})
+    fetch(`https://abacus.jasoncameron.dev/hit/${LIVE_HOST}-backflow-form/${name}`, { referrerPolicy: 'no-referrer', credentials: 'omit', keepalive: true }).catch(() => {})
   }
 
   function countVisitor() {
@@ -106,6 +113,7 @@
 
   function update() {
     const entry = readEntry()
+    const city = CITIES[entry.city]
     const due = dueDate(entry.testDate)
     const incomplete = incompleteFields(entry)
     const flagged = incomplete.filter((field) => visited.has(field))
@@ -120,6 +128,9 @@
     byId('due').textContent = due
       ? new Date(due).toLocaleDateString('en-CA', { dateStyle: 'full', timeZone: 'UTC' })
       : 'Enter the date of the test'
+    byId('allows').textContent = `${city.name} allows 14 days after the test.`
+    byId('how').textContent = city.howToFile
+    byId('source').href = city.source
 
     byId('report').innerHTML = reportHtml(entry)
     byId('report').style.removeProperty('--fit')
@@ -136,15 +147,17 @@
     document.body.classList.toggle('over-limit', isOverLimit(reportKey(entry), printedReports()))
   }
 
-  function startForm() {
+  function startForm(city) {
     form.reset()
+    form.elements.city.value = city
     visited.clear()
     restoreTester()
     form.elements.testDate.valueAsDate = calendarDay(new Date())
     update()
   }
 
-  form.innerHTML = SECTIONS.map(
+  const cityChoice = `<fieldset><legend>Where is the property?</legend><div class="fields"><label>City or region<select name="city">${Object.entries(CITIES).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join('')}</select></label></div></fieldset>`
+  form.innerHTML = cityChoice + SECTIONS.map(
     ({ title, fields }) =>
       `<fieldset><legend>${title}</legend><div class="fields">${fields.map((field) => `<label>${LABELS[field]}${control(field)}</label>`).join('')}</div></fieldset>`,
   ).join('')
@@ -154,7 +167,7 @@
     update()
   })
   form.addEventListener('focusout', ({ target }) => {
-    if (!target.name) return
+    if (!LABELS[target.name]) return
     visited.add(target.name)
     update()
   })
@@ -168,7 +181,7 @@
   })
   byId('next').addEventListener('click', () => {
     if (!confirm('Clear the property, device, and test entries? Your own details stay.')) return
-    startForm()
+    startForm(form.elements.city.value)
     scrollTo(0, 0)
   })
   byId('forget').addEventListener('click', () => {
@@ -188,6 +201,11 @@
   // These also cover the browser's own print command.
   window.addEventListener('beforeprint', countReport)
   window.addEventListener('afterprint', update)
-  startForm()
+  const cityFromLink = () => (CITIES[location.hash.slice(1)] ? location.hash.slice(1) : 'hamilton')
+  window.addEventListener('hashchange', () => {
+    form.elements.city.value = cityFromLink()
+    update()
+  })
+  startForm(cityFromLink())
   countVisitor()
 })()

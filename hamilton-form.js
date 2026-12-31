@@ -1,8 +1,7 @@
 // Box positions come from the fillable fields of Hamilton's PDFs, Rev 2.2, in points on a 792 x 612 page:
 // PW-WW-CS-F-008-014 (RP) and PW-WW-CS-F-008-015 (DCVA). Measure them again when the city changes a form.
 globalThis.HamiltonForm = (() => {
-  const PAGE = { width: 792, height: 612 }
-  const TICK = 11.5
+  const { mark, tick, sheet } = globalThis.Sheet
 
   const TEXT = {
     testDate: [[213, 66, 360, 81]],
@@ -62,17 +61,6 @@ globalThis.HamiltonForm = (() => {
   const DATES = ['testDate', 'kitCalibrationDue']
 
   const monthDayYear = (date) => date.replace(/^\d*(\d\d)-(\d\d)-(\d\d)$/, '$2/$3/$1')
-  const percent = (part, whole) => `${((part / whole) * 100).toFixed(3)}%`
-
-  function mark(kind, field, [left, top, right, bottom], text) {
-    const style = [
-      `left:${percent(left, PAGE.width)}`,
-      `top:${percent(top, PAGE.height)}`,
-      `width:${percent(right - left, PAGE.width)}`,
-      `height:${percent(bottom - top, PAGE.height)}`,
-    ].join(';')
-    return `<span class="${kind}" data-field="${field}" style="${style}">${text}</span>`
-  }
 
   // `entry` holds only the fields that apply, already escaped for HTML.
   function html(entry) {
@@ -82,11 +70,8 @@ globalThis.HamiltonForm = (() => {
       .flatMap(([field, boxes]) => boxes.map((box) => mark('text', field, box, DATES.includes(field) ? monthDayYear(entry[field]) : entry[field])))
     const ticked = Object.entries(ticks)
       .filter(([field, boxes]) => boxes[entry[field]])
-      .map(([field, boxes]) => {
-        const [x, y] = boxes[entry[field]]
-        return mark('tick', field, [x, y, x + TICK, y + TICK], 'X')
-      })
-    return `<div class="sheet"><img src="${image}" alt="City of Hamilton backflow prevention device test report">${texts.join('')}${ticked.join('')}</div>
+      .map(([field, boxes]) => tick(field, boxes[entry[field]]))
+    return `${sheet(image, 'City of Hamilton backflow prevention device test report', [...texts, ...ticked])}
       <p class="notice">This is Hamilton's own form, Rev 2.2, filled in from your entries. Check it before you sign.</p>`
   }
 

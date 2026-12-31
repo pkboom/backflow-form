@@ -1,4 +1,5 @@
 module.exports = {
+  city: 'hamilton',
   facility: 'Sample Bakery',
   address: '100 Example Street',
   municipality: 'Hamilton',
