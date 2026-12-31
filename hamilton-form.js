@@ -1,7 +1,7 @@
 // Box positions come from the fillable fields of Hamilton's PDFs, Rev 2.2, in points on a 792 x 612 page:
 // PW-WW-CS-F-008-014 (RP) and PW-WW-CS-F-008-015 (DCVA). Measure them again when the city changes a form.
 globalThis.HamiltonForm = (() => {
-  const { mark, tick, sheet } = globalThis.Sheet
+  const { mark, tick, sheet } = globalThis.Sheet.create(792, 612)
 
   const TEXT = {
     testDate: [[213, 66, 360, 81]],

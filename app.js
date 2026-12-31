@@ -19,6 +19,11 @@
     relief: ['Opened', 'Failed to open'],
     installedOk: YES_NO,
     shutoffsOpen: YES_NO,
+    installedOn: ['Premise', 'Fire', 'Irrigation', 'Zone'],
+    mounting: ['Vertical', 'Horizontal'],
+    deviceTagged: YES_NO,
+    check1Against: VALVE,
+    check2Against: VALVE,
     systemType: ['Fire', 'Irrigation', 'Other'],
     assemblyStatus: ['New', 'Existing', 'Replacement'],
     isolation: ['Premise', 'Zone', 'Source'],
@@ -27,7 +32,7 @@
     failureCause: globalThis.PeelForm.CAUSES,
     result: ['Pass', 'Fail'],
   }
-  const KEYBOARDS = { phone: 'tel', companyPhone: 'tel', ownerEmail: 'email', companyEmail: 'email', testerEmail: 'email' }
+  const KEYBOARDS = { phone: 'tel', companyPhone: 'tel', ownerEmail: 'email', companyEmail: 'email', testerEmail: 'email', facilityEmail: 'email', ownerPhone: 'tel' }
   const byId = (id) => document.getElementById(id)
   const form = byId('entry')
 
@@ -114,7 +119,7 @@
   function update() {
     const entry = readEntry()
     const city = CITIES[entry.city]
-    const due = dueDate(entry.testDate)
+    const due = dueDate(entry.testDate, entry.city)
     const incomplete = incompleteFields(entry)
     const flagged = incomplete.filter((field) => visited.has(field))
 
@@ -127,12 +132,13 @@
     byId('due-label').textContent = due && isPast(due, new Date()) ? 'Report was due' : 'Report due'
     byId('due').textContent = due
       ? new Date(due).toLocaleDateString('en-CA', { dateStyle: 'full', timeZone: 'UTC' })
-      : 'Enter the date of the test'
-    byId('allows').textContent = `${city.name} allows 14 days after the test.`
+      : (city.due ?? 'Enter the date of the test')
+    byId('allows').textContent = city.days ? `${city.name} allows ${city.days} days after the test.` : ''
     byId('how').textContent = city.howToFile
     byId('source').href = city.source
 
     byId('report').innerHTML = reportHtml(entry)
+    byId('page-size').textContent = `@page { size: ${city.form.page === 'portrait' ? '8.5in 11in' : '11in 8.5in'}; margin: 0; }`
     byId('report').style.removeProperty('--fit')
     const tooLong = shrinkToFit(byId('report').querySelectorAll('.text'))
     fitSheet()

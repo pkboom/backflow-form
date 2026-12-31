@@ -2,7 +2,10 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 require('../sheet.js')
 require('../hamilton-form.js')
+require('../london-form.js')
 require('../peel-form.js')
+require('../peterborough-form.js')
+require('../waterloo-form.js')
 require('../rules.js')
 const sampleEntry = require('./sample-entry.js')
 const { SECTIONS, TESTER, dueDate, incompleteFields, isOverLimit, isPast, reportKey } = globalThis.Backflow
@@ -10,13 +13,13 @@ const { SECTIONS, TESTER, dueDate, incompleteFields, isOverLimit, isPast, report
 test('the report is due 14 days after the test, in any time zone', () => {
   for (const zone of ['Asia/Seoul', 'America/Toronto']) {
     process.env.TZ = zone
-    assert.equal(dueDate('2027-03-10'), '2027-03-24')
+    assert.equal(dueDate('2027-03-10', 'hamilton'), '2027-03-24')
   }
 })
 
 test('the due date is empty for a missing or mistyped date', () => {
-  assert.equal(dueDate(''), '')
-  assert.equal(dueDate('20277-01-05'), '')
+  assert.equal(dueDate('', 'hamilton'), '')
+  assert.equal(dueDate('20277-01-05', 'hamilton'), '')
 })
 
 test('a deadline is past only from the next local day', () => {

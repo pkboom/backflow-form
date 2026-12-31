@@ -4,7 +4,10 @@ const { existsSync } = require('node:fs')
 const { join } = require('node:path')
 require('../sheet.js')
 require('../hamilton-form.js')
+require('../london-form.js')
 require('../peel-form.js')
+require('../peterborough-form.js')
+require('../waterloo-form.js')
 require('../rules.js')
 const sample = require('./sample-entry.js')
 const { LABELS, applies, incompleteFields, reportHtml } = globalThis.Backflow
@@ -51,7 +54,7 @@ test('a valve that leaked is not ticked as closed tight', () => {
 })
 
 test('a complete Peel entry is complete, and does not ask for Hamilton fields', () => {
-  assert.deepEqual(incompleteFields({ ...entry, bfpNo: '', permitNo: '', mailingAddress: '', peelPermitNo: '' }), [])
+  assert.deepEqual(incompleteFields({ ...entry, bfpNo: '', permitNo: '', mailingAddress: '', otherPermitNo: '' }), [])
 })
 
 test('a failure asks for the cause and for remarks', () => {

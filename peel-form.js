@@ -2,7 +2,9 @@
 // They are [left, bottom, right, top] in points, measured from the bottom of the page, as the PDF gives them.
 // Measure them again when Peel changes the form.
 globalThis.PeelForm = (() => {
-  const { PAGE, TICK, mark, tick, sheet } = globalThis.Sheet
+  const PAGE = { width: 792, height: 612 }
+  const { TICK } = globalThis.Sheet
+  const { mark, tick, sheet } = globalThis.Sheet.create(PAGE.width, PAGE.height)
   const box = ([left, bottom, right, top]) => [left, PAGE.height - top, right, PAGE.height - bottom]
   // The city's boxes are 7 points wide, so center the larger tick on them.
   const at = ([left, bottom]) => [left + 3.7 - TICK / 2, PAGE.height - bottom - 3.3 - TICK / 2]
@@ -23,7 +25,7 @@ globalThis.PeelForm = (() => {
     model: [185, 382, 217, 391],
     serial: [220, 382, 279, 391],
     sizeMm: [283, 382, 309, 391],
-    peelPermitNo: [594, 478, 723, 487],
+    otherPermitNo: [594, 478, 723, 487],
     company: [404, 439, 725, 448],
     companyAddress: [415, 427, 722, 436],
     companyCity: [359, 415, 532, 424],
@@ -110,7 +112,7 @@ globalThis.PeelForm = (() => {
     if (cause >= 0) second.push(tick('failureCause', at([121, CAUSE_HEIGHTS[cause]])))
 
     return `${sheet('forms/peel-1.svg', 'Region of Peel backflow prevention device test report, page 1', first)}
-      ${sheet('forms/peel-2.svg', 'Region of Peel backflow prevention device test report, page 2', second)}
+      ${sheet('forms/peel-2.svg', 'Region of Peel backflow prevention device test report, page 2', second, 21.8)}
       <p class="notice">This is Peel's own form, CPMS-EC-FR-3051, revision 0.0, filled in from your entries. Fill in a retest, or any problem with the assembly on page 2, by hand. Check the form before you sign.</p>`
   }
 

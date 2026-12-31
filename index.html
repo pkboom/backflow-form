@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backflow Form</title>
-<meta name="description" content="Fill in Hamilton's or Peel's backflow test report on your phone or computer, and print it ready to sign. The first 3 reports are free, with no sign-up.">
+<meta name="description" content="Fill in your city's backflow test report on your phone or computer, and print it ready to sign. The first 3 reports are free, with no sign-up.">
 <style>
 :root { --water: #e4ecef; --paper: #fff; --ink: #14303c; --quiet: #4b636e; --line: #b4c4cb; --valve: #00588a; --tag: #f5c83f; --alert: #a3231b; }
 * { box-sizing: border-box; }
@@ -43,14 +43,14 @@ body:not(.over-limit) #limit, .over-limit :is(#status, #print) { display: none; 
 button { flex: none; padding: .65rem 1.1rem; border: 0; border-radius: 4px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 
 #report { overflow-x: auto; padding: 1rem; background: var(--paper); }
-.sheet { zoom: var(--fit, 1); position: relative; min-width: 46rem; aspect-ratio: 792 / 612; container-type: inline-size; color: #000; font-family: Helvetica, Arial, sans-serif; }
+.sheet { zoom: var(--fit, 1); position: relative; min-width: 46rem; container-type: inline-size; color: #000; font-family: Helvetica, Arial, sans-serif; }
 .sheet img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sheet span { position: absolute; overflow: hidden; line-height: 1.15; }
-.sheet .text { display: flex; align-items: center; padding-inline: .3cqw; font-size: calc(1.01cqw * var(--scale, 1)); white-space: nowrap; }
-.sheet [data-field=comments] { align-items: start; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet .text { display: flex; align-items: center; padding-inline: .3cqw; font-size: calc(100cqw / var(--page-width) * 8 * var(--scale, 1)); white-space: nowrap; }
+.sheet [data-field=comments] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet + .sheet { margin-top: 1rem; }
-.sheet .lines { line-height: 2.7525cqw; }
-.sheet .tick { font-size: 1.2cqw; font-weight: 700; text-align: center; }
+.sheet .lines { align-items: start; line-height: calc(100cqw / var(--page-width) * var(--line)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet .tick { font-size: calc(100cqw / var(--page-width) * 9.5); font-weight: 700; text-align: center; }
 .notice { margin-top: 1.25rem; color: var(--alert); font-weight: 700; }
 .extra { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .extra button { background: var(--paper); color: var(--valve); border: 2px solid var(--valve); }
@@ -81,23 +81,23 @@ footer a { color: var(--valve); }
   #report { scroll-margin-top: 4.5rem; }
 }
 @media print {
-  @page { size: 11in 8.5in; margin: 0; }
   body { padding: 0; background: none; }
   .intro, .entry, .valve-tag, .status, #enlarge, .notice, footer { display: none !important; }
   main, .result { display: block; padding: 0; }
   #report { position: static; overflow: visible; padding: 0; }
-  .sheet { zoom: 1; width: 11in; min-width: 0; }
+  .sheet { zoom: 1; width: 100vw; min-width: 0; }
   .sheet + .sheet { break-before: page; margin: 0; }
   .over-limit #report { display: none; }
   .over-limit .status { display: block !important; position: static; }
   .over-limit #see { display: none; }
 }
 </style>
+<style id="page-size"></style>
 </head>
 <body>
 <div class="intro">
   <h1>Backflow Form</h1>
-  <p>Enter the test, then print Hamilton's or Peel's own report, ready to sign. It covers RP and DCVA devices. Your first 3 reports are free, with no sign-up.</p>
+  <p>Enter the test, then print the city's own report, ready to sign. It covers RP and DCVA devices in Hamilton, London, Peel, Peterborough, and Waterloo. Your first 3 reports are free, with no sign-up.</p>
   <p>What you type stays on this device. Your own details and the number of reports are saved for next time. The property and test entries are not, so print before you close the page.</p>
 </div>
 <main>
@@ -121,13 +121,16 @@ footer a { color: var(--valve); }
   </div>
 </main>
 <footer>
-  <p>Not affiliated with the City of Hamilton or the Region of Peel. Check the printed form against your readings before you sign it.</p>
+  <p>Not affiliated with any city or region. Check the printed form against your readings before you sign it.</p>
   <p>The page uses a counting service, Abacus, to count visitors and printed reports. It doesn't send anything you type.</p>
   <p>Made by Keunbae Park, a developer in Hamilton. Questions or problems: <a href="mailto:ppotpo@gmail.com">ppotpo@gmail.com</a></p>
 </footer>
 <script src="sheet.js"></script>
 <script src="hamilton-form.js"></script>
+<script src="london-form.js"></script>
 <script src="peel-form.js"></script>
+<script src="peterborough-form.js"></script>
+<script src="waterloo-form.js"></script>
 <script src="rules.js"></script>
 <script src="app.js"></script>
 </body>
