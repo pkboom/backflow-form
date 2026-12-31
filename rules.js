@@ -98,6 +98,20 @@ globalThis.Backflow = (() => {
   const calendarDay = (now) => new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
   const isPast = (date, now) => parseDate(date) < calendarDay(now)
 
+  const FREE_REPORTS = 3
+
+  // The same device and test date make the same report, so a reprint or a correction is not counted again.
+  // The key is a hash, because the page promises not to save property or test entries.
+  function reportKey(entry) {
+    const device = (entry.serial.trim() || entry.facility.trim()).toLowerCase()
+    if (!device) return ''
+    let hash = 5381
+    for (const character of `${device}|${entry.testDate}`) hash = (hash * 33 + character.codePointAt(0)) >>> 0
+    return hash.toString(36)
+  }
+
+  const isOverLimit = (key, printed) => printed.length >= FREE_REPORTS && !printed.includes(key)
+
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
   const escapeHtml = (text) => text.replace(/[&<>"']/g, (character) => ESCAPES[character])
 
@@ -106,5 +120,5 @@ globalThis.Backflow = (() => {
     return globalThis.HamiltonForm.html(Object.fromEntries(applying.map((field) => [field, escapeHtml(entry[field].trim())])))
   }
 
-  return { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportHtml }
+  return { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml }
 })()

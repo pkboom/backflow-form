@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 require('../hamilton-form.js')
 require('../rules.js')
 const sampleEntry = require('./sample-entry.js')
-const { TESTER, dueDate, incompleteFields, isPast } = globalThis.Backflow
+const { TESTER, dueDate, incompleteFields, isOverLimit, isPast, reportKey } = globalThis.Backflow
 
 test('the report is due 14 days after the test, in any time zone', () => {
   for (const zone of ['Asia/Seoul', 'America/Toronto']) {
@@ -55,4 +55,18 @@ test('a mistyped date or reading counts as incomplete', () => {
 
 test('nothing about the property or the test is saved with the tester', () => {
   assert.deepEqual(TESTER, ['testerName', 'certNo', 'permitNo', 'company', 'companyAddress', 'companyPostalCode', 'companyPhone', 'kitModel', 'kitSerial', 'kitCalibrationDue'])
+})
+
+test('a reprint or a correction is the same report, and another device or date is a new one', () => {
+  const key = reportKey(sampleEntry)
+  assert.equal(reportKey({ ...sampleEntry, serial: ' sample-001 ', check1Psi: '6' }), key)
+  assert.notEqual(reportKey({ ...sampleEntry, serial: 'SAMPLE-002' }), key)
+  assert.notEqual(reportKey({ ...sampleEntry, testDate: '2028-01-05' }), key)
+  assert.equal(reportKey({ ...sampleEntry, serial: '', facility: '' }), '')
+})
+
+test('the fourth report is over the limit, and the first three can still be reprinted', () => {
+  assert.equal(isOverLimit('c', ['a', 'b']), false)
+  assert.equal(isOverLimit('d', ['a', 'b', 'c']), true)
+  assert.equal(isOverLimit('a', ['a', 'b', 'c']), false)
 })

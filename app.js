@@ -1,6 +1,7 @@
 (() => {
-  const { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportHtml } = globalThis.Backflow
+  const { LABELS, SECTIONS, TESTER, DATES, NUMBERS, applies, incompleteFields, dueDate, calendarDay, isPast, reportKey, isOverLimit, reportHtml } = globalThis.Backflow
   const STORED = 'tester'
+  const PRINTED = 'printed'
   const YES_NO = ['Yes', 'No']
   const VALVE = ['Closed tight', 'Leaked']
   const CHOICES = {
@@ -76,6 +77,15 @@
     for (const field of TESTER) form.elements[field].value = saved[field] ?? ''
   }
 
+  const printedReports = () => stored((storage) => JSON.parse(storage.getItem(PRINTED))) ?? []
+
+  function countReport() {
+    const key = reportKey(readEntry())
+    const printed = printedReports()
+    if (!key || printed.includes(key) || isOverLimit(key, printed)) return
+    stored((storage) => storage.setItem(PRINTED, JSON.stringify([...printed, key])))
+  }
+
   // A field turns red only after the tester has left it, or has tried to print.
   const visited = new Set()
 
@@ -108,6 +118,7 @@
     if (tooLong.length) messages.push(`Too long for the city's form: ${names(tooLong)}.`)
     byId('status').textContent = messages.join(' ') || 'Every required field is filled in. Check the form before you sign it.'
     byId('status').classList.toggle('problem', Boolean(flagged.length || tooLong.length))
+    document.body.classList.toggle('over-limit', isOverLimit(reportKey(entry), printedReports()))
   }
 
   function startForm() {
@@ -159,5 +170,8 @@
     fitSheet()
   })
   window.addEventListener('resize', fitSheet)
+  // These also cover the browser's own print command.
+  window.addEventListener('beforeprint', countReport)
+  window.addEventListener('afterprint', update)
   startForm()
 })()

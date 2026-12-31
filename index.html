@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hamilton Backflow Form</title>
-<meta name="description" content="Fill in Hamilton's backflow test report on your phone or computer, and print it ready to sign. Free, with no sign-up.">
+<meta name="description" content="Fill in Hamilton's backflow test report on your phone or computer, and print it ready to sign. The first 3 reports are free, with no sign-up.">
 <style>
 :root { --water: #e4ecef; --paper: #fff; --ink: #14303c; --quiet: #4b636e; --line: #b4c4cb; --valve: #00588a; --tag: #f5c83f; --alert: #a3231b; }
 * { box-sizing: border-box; }
@@ -37,6 +37,9 @@ main { display: grid; grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr)
 .status { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
 #status { font-weight: 600; }
 #status.problem { color: var(--alert); }
+#limit { font-weight: 600; }
+#limit a { color: var(--valve); }
+body:not(.over-limit) #limit, .over-limit :is(#status, #print) { display: none; }
 button { flex: none; padding: .65rem 1.1rem; border: 0; border-radius: 4px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 
 #report { overflow-x: auto; padding: 1rem; background: var(--paper); }
@@ -68,7 +71,8 @@ footer a { color: var(--valve); }
   body { padding-bottom: 7.5rem; }
   .fields :is(input, select) { height: 3rem; }
   .status { position: fixed; inset: auto 0 0; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .8rem; margin: 0; padding: .6rem 1rem .8rem; border-top: 1px solid var(--line); background: var(--paper); }
-  #status { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; font-size: .9rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #limit { grid-column: 1 / -1; }
+  body:not(.over-limit) #status { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; font-size: .9rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   button { min-height: 2.75rem; }
   #see { display: block; background: var(--valve); }
   #enlarge { display: block; order: 2; }
@@ -81,14 +85,17 @@ footer a { color: var(--valve); }
   main, .result { display: block; padding: 0; }
   #report { position: static; overflow: visible; padding: 0; }
   .sheet { zoom: 1; width: 11in; min-width: 0; }
+  .over-limit #report { display: none; }
+  .over-limit .status { display: block !important; position: static; }
+  .over-limit #see { display: none; }
 }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Hamilton Backflow Form</h1>
-  <p>Enter the test, then print Hamilton's backflow test report, ready to sign. It's free, with no sign-up.</p>
-  <p>What you type stays on this device. Your own details are saved for next time. The property and test entries are not, so print before you close the page.</p>
+  <p>Enter the test, then print Hamilton's backflow test report, ready to sign. Your first 3 reports are free, with no sign-up.</p>
+  <p>What you type stays on this device. Your own details and the number of reports are saved for next time. The property and test entries are not, so print before you close the page.</p>
 </div>
 <main>
   <div class="entry">
@@ -104,7 +111,7 @@ footer a { color: var(--valve); }
         <p><span id="due-label"></span> <strong id="due"></strong> <span>Hamilton allows 14 days after the test.</span></p>
         <p>The city must receive the signed original and the fee by this date. Mail or deliver them to Backflow Prevention Program, 330 Wentworth Street North, Hamilton, ON L8L 5W2. The city does not accept faxes. <a href="https://www.hamilton.ca/build-invest-grow/operating-business/commercial-water-sewer/backflow-prevention-program" target="_blank" rel="noopener">Open the city's page</a></p>
       </div>
-      <div class="status"><p id="status"></p><button type="button" id="see">See the form</button><button type="button" id="print">Print the form</button></div>
+      <div class="status"><p id="status"></p><p id="limit">You've used your 3 free reports. Email <a href="mailto:ppotpo@gmail.com?subject=Hamilton%20Backflow%20Form">ppotpo@gmail.com</a> to keep going.</p><button type="button" id="see">See the form</button><button type="button" id="print">Print the form</button></div>
     </div>
     <button type="button" id="enlarge" aria-pressed="false">Make the form bigger</button>
     <article id="report"></article>
